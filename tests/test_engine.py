@@ -2,7 +2,9 @@ from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).parents[1]))
 import pandas as pd
+from io import BytesIO
 from src.data_cleaner import clean_dataset
+from src.file_reader import likely_has_header
 from src.matcher import build_matches
 from src.residuals import calculate_residuals
 from src.quality_checks import coordinate_warnings
@@ -42,6 +44,16 @@ def test_negative_and_tolerances():
 def test_invalid_numeric_records_are_retained_separately():
     valid, invalid, _ = clean_dataset(frame([["A","x",1,2]]), M, "s")
     assert valid.empty and "Invalid or blank northing" in invalid.iloc[0].invalid_reason
+
+def test_header_detection_keeps_headerless_survey_first_observation():
+    survey = BytesIO(b"BM105,-3999.954,57098.869,1628.408,,,,,\nBM105,-3999.958,57098.886,1628.403,,,,,\n")
+    survey.name = "survey.csv"
+    assert not likely_has_header(survey)
+
+def test_header_detection_recognises_coordinate_labels():
+    design = BytesIO(b"Point,Northing,Easting,Elevation\nBM105,-3999.96,57098.88,1628.415\n")
+    design.name = "design.csv"
+    assert likely_has_header(design)
 
 def test_swapped_and_inverted_warnings():
     d=cleaned([["A",100,200,1],["B",110,210,1]])
