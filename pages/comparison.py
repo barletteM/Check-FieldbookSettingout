@@ -3,7 +3,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).parents[1]))
 import pandas as pd
 import streamlit as st
-from src.file_reader import read_input, workbook_sheets
+from src.file_reader import read_input, workbook_sheets, likely_has_header
 from src.column_mapper import detect_mapping, mapping_options
 from src.data_cleaner import clean_dataset
 from src.matcher import build_matches, apply_overrides
@@ -27,7 +27,12 @@ if not (survey_file and design_file): st.stop()
 
 def select_file(file, label):
     sheets = workbook_sheets(file); sheet = st.selectbox(f"{label} sheet", sheets, key=label)
-    headers = st.checkbox(f"{label} file has a header row", True, key=f"header_{label}")
+    headers = st.checkbox(
+        f"{label} file has a header row",
+        value=likely_has_header(file, sheet),
+        key=f"header_{label}",
+        help="Detected automatically. Change this only if the preview shows the first record missing or labels treated as data.",
+    )
     return read_input(file, sheet, headers)
 try:
     raw_s = select_file(survey_file, "Surveyed")

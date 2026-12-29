@@ -13,7 +13,7 @@ The files may be CSV, XLSX, or XLS. Headerless files are supported: uncheck the 
 
 ## Matching and safety
 
-Matching tries normalised exact IDs, then station/side, then a nearest unused non-benchmark point within the configured distance. Nearest matches are marked **Requires review**; approve, edit, or clear them in the matching table. Coordinates are not changed automatically. Optional swap/invert controls require an explicit user action.
+Matching tries normalised exact IDs, then station/side, then a nearest unused non-benchmark point within the configured distance. Repeated surveyed observations with the same exact point ID are each retained and independently compared to that same design point. Nearest matches are marked **Requires review**; approve, edit, or clear them in the matching table. Coordinates are not changed automatically. Optional swap/invert controls require an explicit user action.
 
 Pass checks use horizontal displacement and absolute level residual. Invalid rows and duplicates are retained, not discarded. Local history stores metadata only; uploaded source data is not saved.
 
